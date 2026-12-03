@@ -1,13 +1,5 @@
-import express from 'express'
+import { app } from './app.js'
 import { sequelize } from './database.js'
-
-const app = express()
-
-app.use(express.json())
-
-app.get('/', (req,res) => {
-    res.send("Funcionando")
-})
 
 async function iniciar() {
     try {

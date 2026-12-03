@@ -9,12 +9,12 @@ export async function cadastrarProduto(req, res) {
         estoqueMinimo: req.body.estoqueMinimo
     }
 
-    if (!produto.nome.trim() || typeof produto.nome !== "string" || produto.nome.trim().length > 255) { return res.status(400).json({ "mensagem": "Nome é obrigatório. Informe-o com até 255 caracteres." }) }
-    if (!produto.codigo.trim() || typeof produto.codigo !== "string" || produto.codigo.trim().length > 255) { return res.status(400).json({ "mensagem": "Código inválido. Informe-o com até 255 caracteres." }) }
-    if (produto.descricao != null && !produto.descricao.trim() || typeof produto.descricao !== "string" || produto.descricao.trim().length > 255) { return res.status(400).json({ "mensagem": "A descrição é opcional. Se for informa-la, faça-a em menos de 255 caracteres." }) }
-    if (!produto.estoque.trim() || produto.estoque < 0 || !Number.isInteger(estoque)) { return res.status(400).json({ "mensagem": "Quantidade inválida" }) }
-    if (!produto.estoqueMinimo.trim() || produto.estoqueMinimo < 0 || !Number.isInteger(estoqueMinimo)) { return res.status(400).json({ "mensagem": "Quantidade mínima inválida" }) }
-
+    if (typeof produto.nome !== "string" || !produto.nome.trim() || produto.nome.trim().length > 255) { return res.status(400).json({ "mensagem": "Nome é obrigatório. Informe-o com até 255 caracteres." }) }
+    if (typeof produto.codigo !== "string" || !produto.codigo.trim() || produto.codigo.trim().length > 255) { return res.status(400).json({ "mensagem": "Código inválido. Informe-o com até 255 caracteres." }) }
+    if (produto.descricao != null && (typeof produto.descricao !== "string" || !produto.descricao.trim() || produto.descricao.trim().length > 255)) { return res.status(400).json({ "mensagem": "A descrição é opcional. Se for informa-la, faça-a em menos de 255 caracteres." }) }
+    if (!produto.estoque || produto.estoque < 0 || !Number.isInteger(produto.estoque)) { return res.status(400).json({ "mensagem": "Quantidade inválida." }) }
+    if (!produto.estoqueMinimo || produto.estoqueMinimo < 0 || !Number.isInteger(produto.estoqueMinimo)) { return res.status(400).json({ "mensagem": "Quantidade mínima inválida." }) }
+    
     try {
         produto.nome = produto.nome.trim();
         produto.codigo = produto.codigo.trim();
