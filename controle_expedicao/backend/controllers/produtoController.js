@@ -100,8 +100,8 @@ export async function atualizarProduto(req, res) {
 
     if (!dadosAtualizados.nome.trim() || typeof dadosAtualizados.nome !== "string" || dadosAtualizados.nome.trim().length > 255) { return res.status(400).json({ "mensagem": "Nome é obrigatório. Informe-o com até 255 caracteres." }) }
     if (!dadosAtualizados.codigo.trim() || typeof dadosAtualizados.codigo !== "string" || dadosAtualizados.codigo.trim().length > 255) { return res.status(400).json({ "mensagem": "Código inválido. Informe-o com até 255 caracteres." }) }
-    if (dadosAtualizados.descricao != null && !dadosAtualizados.descricao.trim() || typeof dadosAtualizados.descricao !== "string" || dadosAtualizados.descricao.trim().length > 255) { return res.status(400).json({ "mensagem": "A descrição é opcional. Se for informa-la, faça-a em menos de 255 caracteres." }) } 
-    if (!dadosAtualizados.estoqueMinimo.trim() || dadosAtualizados.estoqueMinimo < 0 || !Number.isInteger(dadosAtualizados.estoqueMinimo)) { return res.status(400).json({ "mensagem": "Quantidade mínima inválida" }) }
+    if (dadosAtualizados.descricao != null && (typeof dadosAtualizados.descricao !== "string" || !dadosAtualizados.descricao.trim() || dadosAtualizados.descricao.trim().length > 255)) { return res.status(400).json({ "mensagem": "A descrição é opcional. Se for informa-la, faça-a em menos de 255 caracteres." }) }
+    if (!dadosAtualizados.estoqueMinimo || dadosAtualizados.estoqueMinimo < 0 || !Number.isInteger(dadosAtualizados.estoqueMinimo)) { return res.status(400).json({ "mensagem": "Quantidade mínima inválida." }) }
 
    dadosAtualizados.nome = req.body.nome.trim();
    dadosAtualizados.codigo = req.body.codigo.trim();

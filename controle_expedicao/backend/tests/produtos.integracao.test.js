@@ -152,3 +152,111 @@ it(
         )
     }
 )
+
+it('lista um array vazio sem produtos', async () => {
+    const resposta = await request(app).get('/produtos')
+
+    expect(resposta.status).toBe(200)
+    expect(resposta.body).toEqual([])
+})
+
+it('lista produtos em ordem de ID' , async () => {
+    const primeiro = await Produto.create({
+        nome: 'Rolamento',
+        codigo: 'ROL-001',
+        estoque: 8,
+        estoqueMinimo: 2
+    });
+
+    const segundo = await Produto.create({
+        nome: 'Lubrificante',
+        codigo: 'LUB-001',
+        estoque: 5,
+        estoqueMinimo: 1
+    });
+    const resposta = await request(app).get('/produtos')
+
+    expect(resposta.status).toBe(200)
+    expect(Array.isArray(resposta.body)).toBe(true)
+    expect(resposta.body).toHaveLength(2)
+    expect(resposta.body[0].id).toBe(primeiro.id)
+    expect(resposta.body[1].id).toBe(segundo.id)
+})
+
+it('busca um produto existente pelo ID', async () => {
+    const produto = await Produto.create({
+        nome: 'Aruela',
+        codigo: 'TESTE-01',
+        estoque: 9,
+        estoqueMinimo: 2
+    });
+    const resposta = await request(app).get(`/produtos/${produto.id}`)
+
+    expect(resposta.status).toBe(200)
+    expect(resposta.body.id).toBe(produto.id)
+    expect(resposta.body.codigo).toBe(produto.codigo)
+})
+
+it('retorna 404 ao buscar um produto inexistente', async () => {
+    const produto = await Produto.create({
+        nome: 'Porca',
+        codigo: 'TESTE-02',
+        estoque: 6,
+        estoqueMinimo: 1
+    });
+    await produto.destroy()
+    
+    const resposta = await request(app).get(`/produtos/${produto.id}`)
+    expect(resposta.status).toBe(404)
+})
+
+it('retorna 400 ao buscar um produto com ID inválido', async () => {
+    const resposta = await request(app).get(`/produtos/abc`)
+    expect(resposta.status).toBe(400)
+})
+
+it('atualiza os dados de um produto' , async () => {
+    const produto = await Produto.create({
+        nome: 'Parafuso',
+        codigo: 'TESTE-03',
+        estoque: 10,
+        estoqueMinimo: 2
+    });
+
+    const dadosAtualizados = {
+        nome: 'Parafuso Atualizado',
+        codigo: 'TESTE-03-ATUALIZADO',
+        descricao: 'Descrição atualizada',
+        estoqueMinimo: 4
+    }
+    console.log('Produto antes da atualização:', produto.toJSON());
+    
+    const resposta = await request(app)
+    .put(`/produtos/${produto.id}`)
+    .send(dadosAtualizados)
+    
+    console.log('Produto após a atualização:', resposta.body);
+    
+    expect(resposta.status).toBe(200)
+    const salvo = await Produto.findByPk(produto.id)
+    expect(salvo.nome).toBe(dadosAtualizados.nome)
+    expect(salvo.codigo).toBe(dadosAtualizados.codigo)
+    expect(salvo.descricao).toBe(dadosAtualizados.descricao)
+    expect(salvo.estoqueMinimo).toBe(dadosAtualizados.estoqueMinimo)
+    expect(salvo.estoque).toBe(produto.estoque) // O estoque não deve ser alterado
+})
+
+it('exclui um produto existente', async () => {
+    const produto = await Produto.create({
+        nome: 'Anel',
+        codigo: 'TESTE-DELETE',
+        estoque: 5,
+        estoqueMinimo: 1
+    });
+    const resposta = await request(app).delete(`/produtos/${produto.id}`)
+
+    expect(resposta.status).toBe(204)
+    expect(resposta.text).toBe('')
+    const excluido = await Produto.findByPk(produto.id)
+    expect(excluido).toBeNull()
+})
