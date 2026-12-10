@@ -14,6 +14,10 @@ export async function cadastrarExpedicao(req, res) {
         observacao: req.body.observacao
     };
 
+    if (typeof expedicao.destinatario !== "string" || !expedicao.destinatario.trim() || expedicao.destinatario.trim().length > 255) { return res.status(400).json({ "mensagem": "Destinatário é obrigatório. Informe-o com até 255 caracteres." }) }
+    if (!expedicao.quantidade || expedicao.quantidade < 1 || !Number.isInteger(expedicao.quantidade)) { return res.status(400).json({ "mensagem": "Quantidade inválida." }) }
+    if (expedicao.observacao != null && (typeof expedicao.observacao !== "string" || !expedicao.observacao.trim() || expedicao.observacao.trim().length > 255)) { return res.status(400).json({ "mensagem": "A observação é opcional. Se for informa-la, faça-a em menos de 255 caracteres." }) }
+
     if (!Number.isInteger(expedicao.produtoId)
         || expedicao.produtoId < 1) {
         return res.status(400).json({
@@ -98,7 +102,7 @@ export async function atualizarExpedicao(req, res) {
         });
     }
     if (typeof dados.destinatario !== 'string'
-        || dados.destinatario.trim()
+        || !dados.destinatario.trim()
         || Number.isInteger(dados.quantidade)
         || dados.quantidade < 1) {
         return res.status(400).json({
