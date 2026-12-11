@@ -3,6 +3,7 @@ import {cadastrarExpedicao,
     listarExpedicoes, 
     buscarExpedicao,
     atualizarExpedicao,
+    atualizarStatusExpedicao,
     excluirExpedicao
 } from '../controllers/expedicaoController.js';
 
@@ -13,3 +14,4 @@ expedicaoRoutes.get('/', listarExpedicoes)
 expedicaoRoutes.get('/:id', buscarExpedicao)
 expedicaoRoutes.put('/:id', atualizarExpedicao)
 expedicaoRoutes.delete('/:id', excluirExpedicao)
+expedicaoRoutes.patch('/:id/status', atualizarStatusExpedicao);

@@ -68,7 +68,7 @@ export async function buscarExpedicao(req, res) {
     }
     try {
         const expedicao = await Expedicao.findByPk(id, {
-            include: {model: Produto, as: 'produto'}
+            include: { model: Produto, as: 'produto' }
         });
         if (!expedicao) {
             return res.status(404).json({
@@ -103,7 +103,7 @@ export async function atualizarExpedicao(req, res) {
     }
     if (typeof dados.destinatario !== 'string'
         || !dados.destinatario.trim()
-        || Number.isInteger(dados.quantidade)
+        || !Number.isInteger(dados.quantidade)
         || dados.quantidade < 1) {
         return res.status(400).json({
             mensagem: 'Confira destinatário e quantidade.'
@@ -122,12 +122,14 @@ export async function atualizarExpedicao(req, res) {
                 mensagem: 'Produto não encontrado.'
             });
         }
-    await expedicao.update(dados);
-    res.status(200).json(expedicao);
-} catch (erro) {
-    if (erro.name === 'SequelizeValidationError') {
-        return res.status(400).json({
-            mensagem: 'Confira os dados da expedição.'});
+        await expedicao.update(dados);
+        res.status(200).json(expedicao);
+
+    } catch (erro) {
+        if (erro.name === 'SequelizeValidationError') {
+            return res.status(400).json({
+                mensagem: 'Confira os dados da expedição.'
+            });
         }
         return res.status(500).json({
             mensagem: 'Erro ao atualizar expedição.'
@@ -155,6 +157,91 @@ export async function excluirExpedicao(req, res) {
     } catch (erro) {
         return res.status(500).json({
             mensagem: 'Erro ao excluir expedição.'
+        });
+    }
+}
+
+export async function atualizarStatusExpedicao(req, res) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({
+            mensagem: 'ID de expedição inválido.'
+        });
+    }
+
+    const status = req.body.status;
+    const statusesValidos = ['PENDENTE', 'EXPEDIDO', 'CONCLUIDA', 'CANCELADO'];
+    if (!statusesValidos.includes(status)) {
+        return res.status(400).json({
+            mensagem: 'Informe um status válido.'
+        });
+    }
+
+    try {
+        const expedicao = await Expedicao.findByPk(id);
+        if (!expedicao) {
+            return res.status(404).json({
+                mensagem: 'Expedição não encontrada.'
+            });
+        }
+
+        const produto = await Produto.findByPk(expedicao.produtoId);
+        if (!produto) {
+            return res.status(404).json({
+                mensagem: 'Produto não encontrado.'
+            });
+        }
+
+        if (expedicao.quantidade > produto.estoque) {
+            return res.status(400).json({
+                mensagem: 'Quantidade solicitada maior que o estoque disponível.'
+            });
+        }
+        
+        const dados = { status: status };
+        if (status === 'EXPEDIDO' && !expedicao.dataExpedicao) {
+            dados.dataExpedicao = new Date().toLocaleDateString('sv-SE', {
+                timeZone: 'America/Sao_Paulo'
+            });
+        }
+
+        if (expedicao.status === 'CANCELADO' && status === 'PENDENTE') {
+            return res.status(400).json({
+                mensagem: 'Não é possível reativar uma expedição cancelada.'
+            });
+        }
+
+        if (expedicao.status === 'CANCELADO' && status === 'EXPEDIDO') {
+            return res.status(400).json({
+                mensagem: 'Não é possível expedir uma expedição cancelada.'
+            });
+        }
+
+        if (expedicao.status === 'EXPEDIDO' && status === 'PENDENTE') {
+            return res.status(400).json({
+                mensagem: 'Não é possível reverter uma expedição expedida para pendente.'
+            });
+        }
+
+        if (status === 'CANCELADO') {
+            if (expedicao.status === 'EXPEDIDO') {
+                const produto = await Produto.findByPk(expedicao.produtoId);
+                if (!produto) {
+                    return res.status(404).json({
+                        mensagem: 'Produto não encontrado.'
+                    });
+                }
+                await produto.update({ estoque: produto.estoque + expedicao.quantidade });
+            }
+        await expedicao.update({
+            status: 'CANCELADO',
+            dataExpedicao: null
+        });
+    }
+        res.status(200).json(expedicao);
+    } catch (erro) {
+        return res.status(500).json({
+            mensagem: 'Erro ao atualizar status da expedição.'
         });
     }
 }

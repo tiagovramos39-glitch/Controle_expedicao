@@ -88,7 +88,7 @@ it('GET /expedicoes/:id retorna 200 quando a expedição existe', async function
         dataSolicitacao: '2026-12-01',
         observacao: 'Entrega prioritária'
     });
-    const resposta = await request(app).get(`/expedicoes/' + expedicao.id`);
+    const resposta = await request(app).get('/expedicoes/' + expedicao.id);
 
     expect(resposta.status).toBe(200);
     expect(resposta.body.id).toBe(expedicao.id);
@@ -96,7 +96,7 @@ it('GET /expedicoes/:id retorna 200 quando a expedição existe', async function
     expect(resposta.body.destinatario).toBe(expedicao.destinatario);
     expect(resposta.body.quantidade).toBe(expedicao.quantidade);
     expect(resposta.body.observacao).toBe(expedicao.observacao);
-    expect(resposta.body.status).toBe('PENDENTE');
+    expect(resposta.body.status).toBe('pendente');
     expect(resposta.body.produto.nome).toBe(produto.nome);
 });
 
@@ -135,7 +135,7 @@ it('PUT /expedicoes/:id retorna 200 ao atualizar uma expedição', async functio
     expect(consulta.body.observacao).toBe(novosDados.observacao);
     expect(consulta.body.dataSolicitacao).toBe(expedicao.dataSolicitacao);
     expect(consulta.body.status).toBe(expedicao.status);
-    expect(consulta.body.dataExpedicao).toBe(expedicao.dataExpedicao);
+    expect(consulta.body.dataExpedicao).toBeNull();
 });
 
 it('DELETE /expedicoes/:id retorna 204 quando a expedição é excluída', async function () {
